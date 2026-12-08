@@ -62,6 +62,9 @@ npm install && npm run dev
 4. Inventory filters don't support month (no time dimension)
 5. Revenue goals: $800K/month single, $9.6M YTD all months
 
+## Code Conventions
+- Always document non-obvious logic changes with comments
+
 ## File Locations
 - Views: `client/src/views/*.vue`
 - API Client: `client/src/api.js`
@@ -69,8 +72,15 @@ npm install && npm run dev
 - Data: `server/data/*.json`
 - Styles: `client/src/App.vue`
 
-## Design System
-- Colors: Slate/gray (#0f172a, #64748b, #e2e8f0)
-- Status: green/blue/yellow/red
-- Charts: Custom SVG, CSS Grid for layouts
-- No emojis in UI
+## Design System ("Factory floor")
+- **Tokens:** `client/src/styles/tokens.css`. Use `var(--…)` in component styles, never hex literals.
+- **Palette:** graphite chrome (`--graphite-900`), warm canvas (`--canvas`), white surfaces, and a safety-amber accent (`--amber-500`). Amber is a *fill* with graphite text on it; use `--amber-700` for amber text on light backgrounds.
+- **Status:** `--ok` / `--info` / `--warn` / `--danger`, each with a `-bg` variant. These are kept separate from the accent; always pair a status colour with a label or icon.
+- **Type:** IBM Plex Sans for UI and IBM Plex Mono for SKUs and IDs (via `@fontsource`). Labels are sentence case, never all caps. Numbers use `tabular-nums`.
+- **Layout:** left `AppSidebar` whose state lives in `composables/useSidebar.js`.
+  - ≥1280px: 240px, collapsible, and the preference is saved in localStorage.
+  - Below 1280px: a 64px icons-only rail (56px below 640px); expanding it opens an overlay.
+  - `FilterBar` is sticky at the top of the main column.
+- **Cards:** flat, with a 1px `--rule` border and `--radius-card`, and no shadows. KPIs go in `.stats-grid` as a single ruled strip.
+- **Spacing:** use only the `--space-*` scale.
+- Charts: custom SVG using `--chart-1..6`. CSS Grid for layouts. No emojis in UI.
