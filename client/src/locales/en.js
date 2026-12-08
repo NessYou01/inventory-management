@@ -6,6 +6,10 @@ export default {
     orders: 'Orders',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
+    reports: 'Reports',
+    collapseSidebar: 'Collapse sidebar',
+    expandSidebar: 'Expand sidebar',
+    mainNavigation: 'Main navigation',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
   },
@@ -191,6 +195,7 @@ export default {
   // Filters
   filters: {
     timePeriod: 'Time Period',
+    resetAll: 'Reset all filters',
     location: 'Location',
     category: 'Category',
     orderStatus: 'Order Status',
@@ -302,6 +307,45 @@ export default {
     dueDate: 'Due Date',
     addTask: 'Add Task',
     noTasks: 'No tasks yet. Add your first task above!'
+  },
+
+  // Purchase Order Modal
+  purchaseOrder: {
+    createPO: 'Create PO',
+    viewPO: 'View PO',
+    createTitle: 'Create purchase order',
+    viewTitle: 'Purchase order',
+    shortage: 'Shortage',
+    units: 'units',
+    supplier: 'Supplier name',
+    quantity: 'Quantity',
+    unitCost: 'Unit cost',
+    unitCostUsd: 'Unit cost (USD)',
+    totalCost: 'Total cost',
+    expectedDelivery: 'Expected delivery date',
+    notesOptional: 'Notes (optional)',
+    notes: 'Notes',
+    noNotes: 'No notes',
+    status: 'Status',
+    createdDate: 'Created',
+    notAvailable: 'N/A',
+    submit: 'Create purchase order',
+    submitting: 'Creating...',
+    statuses: {
+      pending: 'Pending',
+      ordered: 'Ordered',
+      received: 'Received',
+      cancelled: 'Cancelled'
+    },
+    errors: {
+      supplierRequired: 'Enter a supplier name.',
+      quantityInvalid: 'Enter a whole number of 1 or more.',
+      unitCostInvalid: 'Enter a unit cost greater than 0.',
+      deliveryRequired: 'Choose an expected delivery date.',
+      deliveryPast: 'The delivery date cannot be in the past.',
+      createFailed: 'Failed to create the purchase order. Please try again.',
+      loadFailed: 'Failed to load the purchase order.'
+    }
   },
 
   // Language

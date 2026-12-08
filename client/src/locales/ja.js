@@ -6,6 +6,10 @@ export default {
     orders: '注文',
     finance: '財務',
     demandForecast: '需要予測',
+    reports: 'レポート',
+    collapseSidebar: 'サイドバーを折りたたむ',
+    expandSidebar: 'サイドバーを展開',
+    mainNavigation: 'メインナビゲーション',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム'
   },
@@ -191,6 +195,7 @@ export default {
   // Filters
   filters: {
     timePeriod: '期間',
+    resetAll: 'すべてのフィルターをリセット',
     location: '場所',
     category: 'カテゴリ',
     orderStatus: '注文ステータス',
@@ -302,6 +307,45 @@ export default {
     dueDate: '期限',
     addTask: 'タスクを追加',
     noTasks: 'タスクがありません。上記からタスクを追加してください！'
+  },
+
+  // Purchase Order Modal
+  purchaseOrder: {
+    createPO: '発注書を作成',
+    viewPO: '発注書を表示',
+    createTitle: '発注書の作成',
+    viewTitle: '発注書',
+    shortage: '不足数',
+    units: '個',
+    supplier: '仕入先名',
+    quantity: '数量',
+    unitCost: '単価',
+    unitCostUsd: '単価 (USD)',
+    totalCost: '合計金額',
+    expectedDelivery: '納品予定日',
+    notesOptional: '備考 (任意)',
+    notes: '備考',
+    noNotes: '備考なし',
+    status: 'ステータス',
+    createdDate: '作成日',
+    notAvailable: 'なし',
+    submit: '発注書を作成',
+    submitting: '作成中...',
+    statuses: {
+      pending: '保留中',
+      ordered: '発注済み',
+      received: '入荷済み',
+      cancelled: 'キャンセル'
+    },
+    errors: {
+      supplierRequired: '仕入先名を入力してください。',
+      quantityInvalid: '1以上の整数を入力してください。',
+      unitCostInvalid: '0より大きい単価を入力してください。',
+      deliveryRequired: '納品予定日を選択してください。',
+      deliveryPast: '納品予定日は過去の日付にできません。',
+      createFailed: '発注書の作成に失敗しました。もう一度お試しください。',
+      loadFailed: '発注書の読み込みに失敗しました。'
+    }
   },
 
   // Language

@@ -1,7 +1,10 @@
+from datetime import date, datetime
+from typing import List, Literal, Optional
+from uuid import uuid4
+
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from typing import List, Optional
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 from mock_data import inventory_items, orders, demand_forecasts, backlog_items, spending_summary, monthly_spending, category_spending, recent_transactions, purchase_orders
 
 app = FastAPI(title="Factory Inventory Management System")
@@ -100,6 +103,8 @@ class BacklogItem(BaseModel):
     days_delayed: int
     priority: str
     has_purchase_order: Optional[bool] = False
+    # Id of the PO raised for this item, so the UI can switch "Create PO" to "View PO"
+    purchase_order_id: Optional[str] = None
 
 class PurchaseOrder(BaseModel):
     id: str
@@ -113,12 +118,38 @@ class PurchaseOrder(BaseModel):
     notes: Optional[str] = None
 
 class CreatePurchaseOrderRequest(BaseModel):
-    backlog_item_id: str
-    supplier_name: str
-    quantity: int
-    unit_cost: float
-    expected_delivery_date: str
-    notes: Optional[str] = None
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    backlog_item_id: str = Field(min_length=1)
+    supplier_name: str = Field(min_length=1, max_length=200)
+    quantity: int = Field(gt=0)
+    unit_cost: float = Field(gt=0)
+    expected_delivery_date: date
+    notes: Optional[str] = Field(default=None, max_length=1000)
+
+TaskPriority = Literal["high", "medium", "low"]
+
+class Task(BaseModel):
+    # The client uses camelCase `dueDate`; keep it on the wire via an alias
+    model_config = ConfigDict(populate_by_name=True)
+
+    id: str
+    title: str
+    priority: TaskPriority
+    due_date: str = Field(alias="dueDate")
+    status: Literal["pending", "completed"]
+
+class CreateTaskRequest(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    title: str = Field(min_length=1, max_length=200)
+    priority: TaskPriority
+    # Named in camelCase rather than aliased: FastAPI 0.115 mishandles aliases on
+    # request-body fields under Pydantic 2.13 (UnsupportedFieldAttributeWarning).
+    dueDate: date
+
+# Tasks created through the API. In-memory like the rest of the data, so they reset on restart.
+tasks: List[dict] = []
 
 # API endpoints
 @app.get("/")
@@ -174,8 +205,9 @@ def get_backlog():
     for item in backlog_items:
         item_dict = dict(item)
         # Check if this backlog item has a purchase order
-        has_po = any(po["backlog_item_id"] == item["id"] for po in purchase_orders)
-        item_dict["has_purchase_order"] = has_po
+        po = find_purchase_order(item["id"])
+        item_dict["has_purchase_order"] = po is not None
+        item_dict["purchase_order_id"] = po["id"] if po else None
         result.append(item_dict)
     return result
 
@@ -303,6 +335,78 @@ def get_monthly_trends():
     result = list(months.values())
     result.sort(key=lambda x: x['month'])
     return result
+
+def find_purchase_order(backlog_item_id: str) -> Optional[dict]:
+    """Return the purchase order raised for a backlog item, if any."""
+    return next((po for po in purchase_orders if po["backlog_item_id"] == backlog_item_id), None)
+
+def find_task_index(task_id: str) -> int:
+    """Return the list index of a task, or raise 404."""
+    for index, task in enumerate(tasks):
+        if task["id"] == task_id:
+            return index
+    raise HTTPException(status_code=404, detail=f"Task {task_id} not found")
+
+@app.post("/api/purchase-orders", response_model=PurchaseOrder, status_code=201)
+def create_purchase_order(request: CreatePurchaseOrderRequest):
+    """Raise a purchase order for a backlog item (one PO per item)."""
+    if not any(item["id"] == request.backlog_item_id for item in backlog_items):
+        raise HTTPException(status_code=404, detail=f"Backlog item {request.backlog_item_id} not found")
+    if find_purchase_order(request.backlog_item_id):
+        raise HTTPException(
+            status_code=409,
+            detail=f"A purchase order already exists for backlog item {request.backlog_item_id}",
+        )
+
+    po = {
+        **request.model_dump(),
+        "id": f"PO-{uuid4().hex[:8].upper()}",
+        "expected_delivery_date": request.expected_delivery_date.isoformat(),
+        "status": "pending",
+        "created_date": datetime.now().isoformat(timespec="seconds"),
+    }
+    purchase_orders.append(po)
+    return po
+
+@app.get("/api/purchase-orders/{backlog_item_id}", response_model=PurchaseOrder)
+def get_purchase_order(backlog_item_id: str):
+    """Get the purchase order raised for a backlog item."""
+    po = find_purchase_order(backlog_item_id)
+    if po is None:
+        raise HTTPException(status_code=404, detail=f"Purchase order for backlog item {backlog_item_id} not found")
+    return po
+
+@app.get("/api/tasks", response_model=List[Task])
+def get_tasks():
+    """Get tasks created through the API, newest first."""
+    return tasks
+
+@app.post("/api/tasks", response_model=Task, status_code=201)
+def create_task(request: CreateTaskRequest):
+    """Create a pending task."""
+    task = {
+        "id": f"task-{uuid4().hex[:8]}",
+        "title": request.title,
+        "priority": request.priority,
+        "dueDate": request.dueDate.isoformat(),
+        "status": "pending",
+    }
+    tasks.insert(0, task)
+    return task
+
+@app.patch("/api/tasks/{task_id}", response_model=Task)
+def toggle_task(task_id: str):
+    """Flip a task between pending and completed."""
+    index = find_task_index(task_id)
+    current = tasks[index]
+    updated = {**current, "status": "completed" if current["status"] == "pending" else "pending"}
+    tasks[index] = updated
+    return updated
+
+@app.delete("/api/tasks/{task_id}", response_model=Task)
+def delete_task(task_id: str):
+    """Delete a task and return it."""
+    return tasks.pop(find_task_index(task_id))
 
 if __name__ == "__main__":
     import uvicorn

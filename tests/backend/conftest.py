@@ -22,6 +22,21 @@ def client():
 
 
 @pytest.fixture
+def reset_mutable_state():
+    """Snapshot and restore the in-memory stores that write endpoints mutate.
+
+    Tasks and purchase orders live in module-level lists shared by every
+    TestClient, so without this, records created in one test leak into the next.
+    """
+    import main
+    saved_tasks = list(main.tasks)
+    saved_pos = list(main.purchase_orders)
+    yield
+    main.tasks[:] = saved_tasks
+    main.purchase_orders[:] = saved_pos
+
+
+@pytest.fixture
 def sample_inventory_item():
     """Sample inventory item for testing."""
     return {

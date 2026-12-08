@@ -1,0 +1,100 @@
+/*
+ * Design tokens: "Factory floor" theme.
+ * Graphite chrome, warm concrete canvas, safety-amber accent.
+ * Use these variables instead of hex literals in component styles.
+ */
+:root {
+  /* Neutrals */
+  --graphite-950: #14161a;
+  --graphite-900: #1c1f24;   /* sidebar background, primary text */
+  --graphite-800: #2a2e35;   /* sidebar hover */
+  --graphite-700: #3a3f47;
+  --graphite-600: #4a5059;   /* secondary text */
+  --graphite-500: #6b717b;   /* tertiary text, icons */
+  --graphite-400: #9aa0a8;   /* sidebar inactive text */
+  --graphite-300: #c4c8cd;
+  --canvas: #f3f2ef;         /* app background */
+  --canvas-sunken: #eae8e4;  /* table headers, insets */
+  --surface: #ffffff;        /* cards, inputs */
+  --rule: #dedcd7;           /* borders, dividers */
+  --rule-strong: #c9c6bf;
+
+  /* Accent: amber is a FILL colour (graphite text on top).
+     Use --amber-700 when amber must be text on a light surface. */
+  --amber-100: #fdf3d7;
+  --amber-500: #f2a900;
+  --amber-600: #d69400;
+  --amber-700: #9a6700;
+
+  /* Semantic status, deliberately distinct from the accent */
+  --ok: #2f7d4f;
+  --ok-bg: #e6f2ea;
+  --info: #2b5fad;
+  --info-bg: #e7eef8;
+  --warn: #c2410c;
+  --warn-bg: #fbeee6;
+  --danger: #b42318;
+  --danger-bg: #fbe9e7;
+
+  /* Text aliases */
+  --text: var(--graphite-900);
+  --text-muted: var(--graphite-600);
+  --text-subtle: var(--graphite-500);
+
+  /* Chart series (ordered; graphite + amber lead, then status-adjacent hues) */
+  --chart-1: #1c1f24;
+  --chart-2: #f2a900;
+  --chart-3: #2b5fad;
+  --chart-4: #2f7d4f;
+  --chart-5: #8a6bb8;
+  --chart-6: #c2410c;
+
+  /* Typography */
+  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
+  --text-xs: 0.75rem;    /* 12 */
+  --text-sm: 0.875rem;   /* 14 */
+  --text-base: 1rem;     /* 16 */
+  --text-lg: 1.25rem;    /* 20 */
+  --text-xl: 1.75rem;    /* 28 */
+  --text-2xl: 2.25rem;   /* 36 */
+
+  /* Spacing scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  /* Shape */
+  --radius-sm: 4px;
+  --radius-control: 6px;
+  --radius-card: 8px;
+  --shadow-overlay: 0 12px 32px rgba(20, 22, 26, 0.18);
+
+  /* Layout */
+  --sidebar-expanded: 240px;
+  --sidebar-rail: 64px;
+  --sidebar-rail-sm: 56px;
+  --content-max: 1440px;
+
+  /* Layers */
+  --z-sticky: 50;
+  --z-sidebar: 200;
+  --z-backdrop: 190;
+  --z-dropdown: 1000;
+  --z-modal: 2000;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --duration: 200ms;
+
+  /* Focus */
+  --focus-ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--amber-500);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --duration: 0ms; }
+}
